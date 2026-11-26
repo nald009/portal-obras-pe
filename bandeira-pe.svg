@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <!-- Fundo Azul Superior e Branco Inferior -->
+  <rect width="600" height="240" fill="#29539b"/>
+  <rect y="240" width="600" height="160" fill="#ffffff"/>
+
+  <!-- Arco-Íris: Vermelho, Amarelo e Verde -->
+  <path d="M 80 240 A 220 220 0 0 1 520 240" fill="none" stroke="#c53a32" stroke-width="22" stroke-linecap="square"/>
+  <path d="M 102 240 A 198 198 0 0 1 498 240" fill="none" stroke="#f5ab16" stroke-width="22" stroke-linecap="square"/>
+  <path d="M 124 240 A 176 176 0 0 1 476 240" fill="none" stroke="#009944" stroke-width="22" stroke-linecap="square"/>
+
+  <!-- Estrela Amarela de 5 Pontas Acima do Arco-Íris -->
+  <!-- Centro em (300, 36) -->
+  <polygon points="300,18 305.5,32 320.5,32 308.5,41 313,55 300,46 287,55 291.5,41 279.5,32 294.5,32" fill="#f5ab16"/>
+
+  <!-- Sol com Raios Pontiagudos -->
+  <g transform="translate(300, 172)">
+    <!-- 16 Raios do Sol -->
+    <path d="
+      M 0 -38 L 4 -27 L -4 -27 Z
+      M 14.5 -35.1 L 16.5 -23.5 L 9.5 -25.5 Z
+      M 26.9 -26.9 L 25.5 -15 L 19.5 -19.5 Z
+      M 35.1 -14.5 L 29.5 -4.5 L 26 -11.5 Z
+      M 38 0 L 27 4 L 27 -4 Z
+      M 35.1 14.5 L 26 11.5 L 29.5 4.5 Z
+      M 26.9 26.9 L 19.5 19.5 L 25.5 15 Z
+      M 14.5 35.1 L 9.5 25.5 L 16.5 23.5 Z
+      M 0 38 L -4 27 L 4 27 Z
+      M -14.5 35.1 L -16.5 23.5 L -9.5 25.5 Z
+      M -26.9 26.9 L -25.5 15 L -19.5 19.5 Z
+      M -35.1 14.5 L -29.5 4.5 L -26 11.5 Z
+      M -38 0 L -27 -4 L -27 4 Z
+      M -35.1 -14.5 L -26 -11.5 L -29.5 -4.5 Z
+      M -26.9 -26.9 L -19.5 -19.5 L -25.5 -15 Z
+      M -14.5 -35.1 L -9.5 -25.5 L -16.5 -23.5 Z
+    " fill="#f5ab16"/>
+    <!-- Disco Central do Sol -->
+    <circle r="22" fill="#f5ab16"/>
+  </g>
+
+  <!-- Cruz Latina Vermelha na Faixa Branca -->
+  <!-- Centro em (300, 315) -->
+  <rect x="293" y="268" width="14" height="100" fill="#ba3329"/>
+  <rect x="270" y="295" width="60" height="14" fill="#ba3329"/>
+</svg>

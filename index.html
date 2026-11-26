@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obras PE | Monitoramento e Gestão de Obras - Cabo de Santo Agostinho (PE)</title>
+  <meta name="description"
+    content="Obras PE - Portal de Gestão e Monitoramento de Obras Públicas e Privadas em Pernambuco (Cabo de Santo Agostinho). Conectado ao Google Maps, dados oficiais da SEOBP e Portal da Transparência.">
+
+  <!-- Favicon com a Bandeira Oficial de Pernambuco -->
+  <link rel="icon" type="image/svg+xml" href="bandeira-pe.svg">
+  <link rel="alternate icon" href="bandeira-pe.svg">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Leaflet CSS para Mapa Interativo -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Estilos Customizados no Design Plannar -->
+  <link rel="stylesheet" href="styles.css?v=19">
+  <style>
+    /* Estilos Garantidos do Seletor de Município */
+    .brand-group { display: flex !important; align-items: center !important; gap: 14px !important; flex-wrap: wrap !important; }
+    .brand-logo-clickable { display: flex !important; align-items: center !important; gap: 12px !important; cursor: pointer !important; text-decoration: none !important; }
+    .brand-municipio-dropdown-container { position: relative !important; display: inline-block !important; z-index: 1000 !important; }
+    .brand-municipio-btn {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      background: rgba(2, 28, 66, 0.94) !important;
+      border: 1.5px solid #f59e0b !important;
+      border-radius: 9999px !important;
+      padding: 6px 16px 6px 12px !important;
+      color: #ffffff !important;
+      font-family: inherit !important;
+      font-size: 0.86rem !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+      user-select: none !important;
+      transition: all 0.2s ease !important;
+    }
+    .brand-municipio-btn:hover {
+      background: rgba(4, 43, 102, 0.98) !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.5) !important;
+      transform: translateY(-1px) !important;
+    }
+    .brand-municipio-btn .picker-icon { color: #f59e0b !important; font-size: 0.92rem !important; }
+    .brand-municipio-btn .picker-current-name { color: #ffffff !important; font-weight: 700 !important; }
+    .brand-municipio-btn .picker-chevron { color: #f59e0b !important; font-size: 0.78rem !important; margin-left: 4px !important; transition: transform 0.2s ease !important; }
+    .brand-municipio-dropdown-container:hover .picker-chevron { transform: translateY(1px) !important; }
+    .brand-municipio-select-overlay,
+    #headerMunicipioSelect {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 0 !important;
+      cursor: pointer !important;
+      z-index: 20 !important;
+      -webkit-appearance: menulist-button !important;
+      appearance: none !important;
+      background: transparent !important;
+      border: none !important;
+      font-size: 1rem !important;
+      color: #001933 !important;
+      color-scheme: light !important;
+    }
+
+    .brand-municipio-select-overlay option,
+    #headerMunicipioSelect option,
+    select option {
+      background-color: #ffffff !important;
+      color: #001933 !important;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      padding: 10px 14px !important;
+    }
+
+    .brand-municipio-select-overlay option:checked,
+    #headerMunicipioSelect option:checked {
+      background-color: #002776 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+    }
+    .cabo-banner-header { overflow: visible !important; }
+    .cabo-banner-container { overflow: visible !important; }
+    .municipio-menu-header {
+      padding: 10px 14px !important;
+      background: rgba(2, 28, 66, 0.95) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: #f59e0b !important;
+      font-size: 0.76rem !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.05em !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    .municipio-menu-list { max-height: 380px !important; overflow-y: auto !important; padding: 6px !important; }
+    .municipio-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 9px 12px !important;
+      border-radius: 8px !important;
+      cursor: pointer !important;
+      transition: all 0.18s ease !important;
+      color: #e2e8f0 !important;
+      border: 1px solid transparent !important;
+    }
+    .municipio-item:hover {
+      background: rgba(245, 158, 11, 0.12) !important;
+      border-color: rgba(245, 158, 11, 0.3) !important;
+      color: #ffffff !important;
+      transform: translateX(3px) !important;
+    }
+    .municipio-item.is-selected {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(30, 58, 138, 0.5)) !important;
+      border-color: #f59e0b !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+    .municipio-item-content { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+    .municipio-item-title { font-size: 0.88rem !important; font-weight: 700 !important; display: flex !important; align-items: center !important; gap: 6px !important; }
+    .municipio-item-title i { color: #f59e0b !important; font-size: 0.8rem !important; }
+    .municipio-item-sec { font-size: 0.72rem !important; color: #94a3b8 !important; }
+    .municipio-item.is-selected .municipio-item-sec { color: #fde68a !important; }
+    .municipio-item-badge { font-size: 0.7rem !important; font-weight: 800 !important; background: rgba(255, 255, 255, 0.1) !important; padding: 3px 8px !important; border-radius: 9999px !important; color: #e2e8f0 !important; }
+    .municipio-item.is-selected .municipio-item-badge { background: #f59e0b !important; color: #000000 !important; }
+    .hidden-accessible-select { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; border: 0 !important; }
+  </style>
+</head>
+
+<body class="theme-light">
+
+  <!-- ==================== 1. BARRA SUPERIOR DE ACESSIBILIDADE E FERRAMENTAS ==================== -->
+  <div class="cabo-topbar" id="topAccessibilityBar">
+    <div class="cabo-topbar-container">
+      
+      <!-- Esquerda: Teclas de Atalho, Mapa do Site e Acessibilidade -->
+      <div class="cabo-topbar-left">
+        <button type="button" class="cabo-shortcut-btn" id="btnShortcutKeys" title="Teclas de Atalho [ALT+C]" aria-label="Teclas de Atalho">
+          <i class="fa-solid fa-keyboard"></i>
+          <span>Teclas de Atalho</span>
+          <span class="cabo-pill-badge">(ALT+C)</span>
+        </button>
+        <button type="button" class="cabo-shortcut-btn" id="btnShortcutSitemap" title="Mapa do Site [SHIFT+W]" aria-label="Mapa do Site">
+          <i class="fa-solid fa-sitemap"></i>
+          <span>Mapa do Site</span>
+          <span class="cabo-pill-badge">(SHIFT+W)</span>
+        </button>
+        <button type="button" class="cabo-shortcut-btn" id="btnShortcutAccessibility" title="Acessibilidade [ALT+5]" aria-label="Acessibilidade">
+          <i class="fa-solid fa-universal-access"></i>
+          <span>Acessibilidade</span>
+          <span class="cabo-pill-badge">(ALT+5)</span>
+        </button>
+      </div>
+
+      <!-- Direita: Contraste, Tamanho de Fonte e Cadeado de Acesso Restrito -->
+      <div class="cabo-topbar-right">
+        <!-- Contraste Normal e Alto Contraste -->
+        <button type="button" class="cabo-contrast-btn normal" id="btnContrastNormal" title="Contraste Padrão">A</button>
+        <button type="button" class="cabo-contrast-btn dark" id="btnContrastDark" title="Alto Contraste Preto">A</button>
+        
+        <!-- Controles de Fonte: A- | A | A+ -->
+        <button type="button" class="cabo-font-btn" id="btnTopFontDec" title="Diminuir texto (A-)">A-</button>
+        <button type="button" class="cabo-font-btn" id="btnTopFontReset" title="Tamanho Padrão">A</button>
+        <button type="button" class="cabo-font-btn" id="btnTopFontInc" title="Aumentar texto (A+)">A+</button>
+
+        <!-- Botão Cadeado: Acesso Restrito / Modo Gestor SEOBP -->
+        <button type="button" class="cabo-lock-btn" id="btnCmsLock" title="Acesso Restrito do Gestor SEOBP">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 2. BANNER PANORÂMICO COM FUNDO PRAIA/COQUEIROS DO CABO ==================== -->
+  <header class="cabo-banner-header" id="caboBannerHeader">
+    <div class="cabo-banner-container">
+
+      <!-- Esquerda: Logo Oficial com Bandeira de PE (Clique para início) + Seletor Interativo de Município -->
+      <div class="brand-group">
+        <div class="brand-logo-clickable" id="brandLogo" title="Obras PE - Retornar ao Início">
+          <div class="brand-flag-box" title="Bandeira do Estado de Pernambuco">
+            <img src="bandeira-pe.svg" alt="Bandeira do Estado de Pernambuco" class="brand-flag-img">
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">OBRAS <span>PE</span></h1>
+          </div>
+        </div>
+
+        <!-- Seletor de Município Customizado (Design Plannar com Overlay Nativo Imune a Falhas) -->
+        <div class="brand-municipio-dropdown-container" id="brandMunicipioDropdownContainer">
+          <div class="brand-municipio-btn" id="btnBrandMunicipioDropdown">
+            <i class="fa-solid fa-location-dot picker-icon"></i>
+            <span class="picker-current-name" id="pickerCurrentName">🌐 Todos os Municípios • PE Integrado (70 Obras)</span>
+            <i class="fa-solid fa-chevron-down picker-chevron" id="pickerChevron"></i>
+            <select id="headerMunicipioSelect" class="brand-municipio-select-overlay" aria-label="Escolher Município de Pernambuco" title="Clique para escolher o município">
+              <option value="todos" selected>🌐 Todos os Municípios (PE Integrado) • 70 obras</option>
+              <option value="cabo">Cabo de Santo Agostinho • SEOBP (21 obras)</option>
+              <option value="recife">Recife • EMLURB / SEINFRA (13 obras)</option>
+              <option value="jaboatao">Jaboatão dos Guararapes • SEINFRA (7 obras)</option>
+              <option value="olinda">Olinda • SEINFRA (7 obras)</option>
+              <option value="caruaru">Caruaru • SEINFRA (6 obras)</option>
+              <option value="petrolina">Petrolina • SEDURBS (6 obras)</option>
+              <option value="paulista">Paulista • SEINFRA (3 obras)</option>
+              <option value="ipojuca">Ipojuca • SEINFRA (4 obras)</option>
+              <option value="garanhuns">Garanhuns • SEINFRA (3 obras)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direita: Redes Sociais + Caixa de Pesquisa + Links -->
+      <div class="cabo-banner-right">
+        
+        <!-- Linha Superior: Redes Sociais Oficiais -->
+        <div class="cabo-social-row">
+          <a href="https://facebook.com/prefeituradocabo" target="_blank" rel="noopener noreferrer" class="cabo-social-circle" title="Facebook da Prefeitura">
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+          <a href="https://twitter.com/prefeituradocabo" target="_blank" rel="noopener noreferrer" class="cabo-social-circle" title="Twitter / X da Prefeitura">
+            <i class="fa-brands fa-x-twitter"></i>
+          </a>
+          <a href="https://instagram.com/prefeituradocabo" target="_blank" rel="noopener noreferrer" class="cabo-social-circle" title="Instagram Oficial">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+          <a href="https://youtube.com/prefeituradocabo" target="_blank" rel="noopener noreferrer" class="cabo-social-circle" title="Canal do YouTube">
+            <i class="fa-brands fa-youtube"></i>
+          </a>
+        </div>
+
+        <!-- Formulário de Pesquisa Exato do Print -->
+        <form class="cabo-search-form" id="caboSearchForm" role="search" onsubmit="event.preventDefault();">
+          <div class="cabo-search-box">
+            <input type="text" id="caboSearchInput" class="cabo-search-input" placeholder="Digite sua pesquisa" aria-label="Digite sua pesquisa">
+            <button type="submit" class="cabo-search-submit" id="btnCaboSearch" title="Executar Busca">
+              <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+          </div>
+        </form>
+
+        <!-- Sublinks: Busca Avançada e Link do Website -->
+        <div class="cabo-search-sublinks">
+          <button type="button" class="cabo-sublink-btn" id="btnCaboAdvancedSearch" title="Abrir Busca Avançada">
+            <i class="fa-solid fa-magnifying-glass"></i> Busca Avançada
+          </button>
+          <a href="https://cabo.pe.gov.br" target="_blank" rel="noopener noreferrer" class="cabo-sublink-btn" id="linkOfficialWebsiteCabo" title="Website Oficial da Prefeitura [ALT+X]">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Website <span class="cabo-kbd-inline">[ALT+X]</span>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Widget Flutuante Verde de Acessibilidade Sonora / VLibras -->
+      <button type="button" class="cabo-floating-audio-widget" id="btnFloatingAudioWidget" title="Acessibilidade Sonora e Leitor de Voz" aria-label="Acessibilidade Sonora">
+        <i class="fa-solid fa-volume-high"></i>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ==================== 3. BARRA AZUL MARINHO DE NAVEGAÇÃO HORIZONTAL ==================== -->
+  <nav class="cabo-nav-bar" id="caboNavBar" aria-label="Navegação Institucional do Portal">
+    <div class="cabo-nav-container">
+      <ul class="cabo-nav-list" id="caboNavList">
+        
+        <!-- Início -->
+        <li class="cabo-nav-item">
+          <button type="button" class="cabo-nav-btn active" id="btnCaboInicio" data-nav-target="heroSection">
+            <i class="fa-solid fa-house"></i> Início
+          </button>
+        </li>
+
+        <!-- Estrutura ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboEstrutura" aria-haspopup="true">
+            <i class="fa-solid fa-building"></i> Estrutura <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="gabinete"><i class="fa-solid fa-landmark"></i> Gabinete do Prefeito</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="seobp"><i class="fa-solid fa-trowel-bricks"></i> SEOBP - Sec. Executiva de Obras Públicas</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="infra"><i class="fa-solid fa-road"></i> Sec. Municipal de Infraestrutura</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="planejamento"><i class="fa-solid fa-compass-drafting"></i> Planejamento Urbano e Meio Ambiente</button></li>
+            <li class="cabo-dropdown-sep"></li>
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="organograma"><i class="fa-solid fa-sitemap"></i> Organograma & Fiscais Técnicos</button></li>
+          </ul>
+        </li>
+
+        <!-- Consultas ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboConsultas" aria-haspopup="true">
+            <i class="fa-solid fa-magnifying-glass"></i> Consultas <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="filtersSection"><i class="fa-solid fa-list-check"></i> Consulta Geral de Obras</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="mapSection"><i class="fa-solid fa-map-location-dot"></i> Obras no Google Maps</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="statusSection"><i class="fa-solid fa-bars-progress"></i> Etapas & Status Físico</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="kpiSection"><i class="fa-solid fa-chart-pie"></i> Painel de Indicadores Financeiros</button></li>
+            <li class="cabo-dropdown-sep"></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="ouvidoriaSection"><i class="fa-solid fa-magnifying-glass-arrow-right"></i> Consulta de Protocolo (Ouvidoria)</button></li>
+          </ul>
+        </li>
+
+        <!-- Publicações ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboPublicacoes" aria-haspopup="true">
+            <i class="fa-solid fa-folder-open"></i> Publicações <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-pub-modal="editais"><i class="fa-solid fa-file-contract"></i> Editais & Licitações de Obras</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-pub-modal="relatorios"><i class="fa-solid fa-chart-column"></i> Relatórios de Medição SEOBP</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-pub-modal="legislacao"><i class="fa-solid fa-scale-balanced"></i> Legislação e Decretos Municipais</button></li>
+            <li><a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho" target="_blank" rel="noopener noreferrer" class="cabo-dropdown-link"><i class="fa-solid fa-building-columns"></i> Prestação de Contas TCE-PE</a></li>
+            <li class="cabo-dropdown-sep"></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="ouvidoriaSection"><i class="fa-solid fa-bullhorn"></i> Ouvidoria & LAI (Lei 12.527)</button></li>
+          </ul>
+        </li>
+
+        <!-- Servidor ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboServidor" aria-haspopup="true">
+            <i class="fa-solid fa-user-tie"></i> Servidor <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" id="btnMenuAtivarGestor"><i class="fa-solid fa-lock" id="iconMenuGestor"></i> <span id="textMenuGestor">Painel do Gestor SEOBP</span></button></li>
+            <li><button type="button" class="cabo-dropdown-link" id="btnMenuNovaObra"><i class="fa-solid fa-plus-circle"></i> Cadastrar Nova Obra</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-inst-modal="organograma"><i class="fa-solid fa-id-badge"></i> Fiscais e Engenheiros Responsáveis</button></li>
+            <li id="menuItemLogoutGestor" class="hidden"><button type="button" class="cabo-dropdown-link" id="btnMenuLogoutGestor" style="color: #ef4444;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Encerrar Sessão (Logout)</button></li>
+          </ul>
+        </li>
+
+        <!-- L.A.I. ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboLai" aria-haspopup="true">
+            <i class="fa-solid fa-circle-info"></i> L.A.I. <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="ouvidoriaSection"><i class="fa-solid fa-scale-balanced"></i> Lei de Acesso à Informação (Lei 12.527)</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="ouvidoriaSection"><i class="fa-solid fa-file-signature"></i> Pedido de Informação (e-SIC)</button></li>
+            <li><a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho" target="_blank" rel="noopener noreferrer" class="cabo-dropdown-link" id="navLaiTransparencyLink"><i class="fa-solid fa-arrow-up-right-from-square"></i> Portal Oficial de Transparência</a></li>
+          </ul>
+        </li>
+
+        <!-- Ouvidoria ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboOuvidoria" aria-haspopup="true">
+            <i class="fa-solid fa-comments"></i> Ouvidoria <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="ouvidoriaSection"><i class="fa-solid fa-magnifying-glass-arrow-right"></i> Consultar Protocolo</button></li>
+            <li><button type="button" class="cabo-dropdown-link" id="btnMenuRegistrarManifestacao"><i class="fa-solid fa-comment-dots"></i> Registrar Manifestação Cidadã</button></li>
+            <li><a href="https://wa.me/558135245544" target="_blank" rel="noopener noreferrer" class="cabo-dropdown-link"><i class="fa-brands fa-whatsapp"></i> Atendimento WhatsApp</a></li>
+          </ul>
+        </li>
+
+        <!-- Sobre ▾ -->
+        <li class="cabo-nav-item has-dropdown">
+          <button type="button" class="cabo-nav-btn dropdown-toggle" id="btnCaboSobre" aria-haspopup="true">
+            <i class="fa-solid fa-circle-question"></i> Sobre <i class="fa-solid fa-caret-down cabo-caret"></i>
+          </button>
+          <ul class="cabo-dropdown-menu">
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="heroSection"><i class="fa-solid fa-circle-info"></i> Sobre o Portal Obras PE</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="kpiSection"><i class="fa-solid fa-chart-pie"></i> Painel Geral de Indicadores</button></li>
+            <li><button type="button" class="cabo-dropdown-link" data-nav-target="mapSection"><i class="fa-solid fa-map-location-dot"></i> Mapa Integrado Google Maps</button></li>
+          </ul>
+        </li>
+
+        <!-- Fale Conosco -->
+        <li class="cabo-nav-item">
+          <button type="button" class="cabo-nav-btn" id="btnCaboFaleConosco" data-nav-target="ouvidoriaSection">
+            <i class="fa-solid fa-envelope"></i> Fale Conosco
+          </button>
+        </li>
+
+      </ul>
+
+      <!-- Ações Rápidas no Canto Direito da Barra Azul -->
+      <div class="cabo-nav-right-actions">
+        <!-- Alternador Modo Gestor CMS -->
+        <div class="mode-toggle-wrapper" title="Alternar entre modo Cidadão e Gestor SEOBP">
+          <span class="mode-label" id="modeLabelText">Cidadão</span>
+          <label class="switch">
+            <input type="checkbox" id="cmsToggle">
+            <span class="slider round"></span>
+          </label>
+          <span class="badge-role" id="badgeRole"><i class="fa-solid fa-lock"></i> Gestor</span>
+        </div>
+
+        <!-- Botão Nova Manifestação (Exclusivo Modo Cidadão) -->
+        <button class="btn btn-sm btn-cabo-nova-manifestacao" id="btnNavNovaManifestacao" title="Registrar Nova Manifestação Cidadã (Ouvidoria)">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Nova Manifestação</span>
+        </button>
+
+        <!-- Botão Nova Obra (Exclusivo Modo Gestor) -->
+        <button class="btn btn-sm btn-cabo-nova-obra hidden" id="btnNovaObra" title="Cadastrar nova obra">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>Nova Obra</span>
+        </button>
+
+        <!-- Alternador Tema -->
+        <button class="cabo-theme-btn" id="themeToggleBtn" title="Alternar tema claro/escuro">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ==================== BANNER MODO GESTOR (CMS) ==================== -->
+  <div class="admin-bar hidden" id="adminBar">
+    <div class="admin-bar-content">
+      <div class="admin-bar-info">
+        <span><i class="fa-solid fa-shield-halved" style="color: var(--color-brand-yellow);"></i> <strong>Painel Administrativo SEOBP Ativo:</strong></span>
+        <span class="admin-user-pill" id="adminUserPill"><i class="fa-solid fa-user-check"></i> <span id="adminUserEmail">gestor@seobp.pe.gov.br</span></span>
+        <span class="admin-desc">Gestão de boletins de medição, atualização de contratos e publicação de novos editais.</span>
+      </div>
+      <div class="admin-bar-actions">
+        <button class="btn btn-sm btn-outline-light" id="btnExportData">
+          <i class="fa-solid fa-file-export"></i> Exportar Dados (JSON)
+        </button>
+        <button class="btn btn-sm btn-logout-gestor" id="btnLogoutGestor" title="Encerrar sessão de gestor">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair do Painel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO SECTION (LAYOUT ORIGINAL + CORES DA BANDEIRA DE PE) ==================== -->
+  <section class="hero-plannar-section" id="heroSection">
+    <div class="hero-plannar-container">
+      <div class="hero-content-box">
+        <div class="hero-kicker">Qualidade, planejamento e transparência para o município</div>
+        <h2 class="hero-headline">Monitoramento de Obras com Eficiência</h2>
+        <p class="hero-description">
+          Acompanhamos o ciclo de vida das intervenções públicas e privadas no Cabo de Santo Agostinho com medições
+          rigorosas, controle físico-financeiro e geolocalização conectada diretamente ao <strong>Google Maps</strong>.
+        </p>
+        <div class="hero-actions-row">
+          <a href="#mapSection" class="btn-plannar-yellow">
+            <i class="fa-solid fa-map-location-dot" style="color: var(--color-pe-red);"></i> Ver Obras no Google Maps »
+          </a>
+          <a href="https://wa.me/558135245544?text=Olá,%20gostaria%20de%20falar%20com%20a%20ouvidoria%20de%20obras"
+            target="_blank" rel="noopener noreferrer" class="btn-plannar-dark">
+            <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i> Falar no WhatsApp »
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SEÇÃO SPLIT: ETAPAS & STATUS (ESTILO "NOSSOS SERVIÇOS") ==================== -->
+  <section class="services-split-section" id="statusSection">
+    <div class="split-container">
+
+      <!-- Coluna da Esquerda: Imagem Vertical com Moldura Amarela -->
+      <div class="split-image-col">
+        <div class="split-image-frame">
+          <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=80"
+            alt="Máquina de terraplanagem em canteiro de obras" loading="lazy">
+          <div class="split-image-badge">
+            <strong>SEOBP • Cabo de Santo Agostinho</strong>
+            <span>Canteiros ativos e fiscalização contínua</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna da Direita: Os 4 Status Fundamentais -->
+      <div class="split-info-col">
+        <span class="section-kicker">Ciclo de Execução</span>
+        <h3 class="section-main-title">Acompanhamento das Obras</h3>
+        <p class="section-intro-text">
+          Estrutura integrada para fiscalizar o avanço das intervenções em quatro fases estratégicas, com total
+          transparência para os cidadãos e engenheiros.
+        </p>
+
+        <div class="status-cards-vertical">
+
+          <!-- Card 1: Planejamento -->
+          <div class="plannar-status-item" data-filter-status="planejamento">
+            <div class="status-item-thumb">
+              <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=300&q=80"
+                alt="Planejamento de obras">
+            </div>
+            <div class="status-item-info">
+              <h4><span class="legend-dot yellow"></span> Obras em Planejamento</h4>
+              <p>Estudos de viabilidade, elaboração de projetos executivos, orçamentos e licitações em andamento.</p>
+            </div>
+            <div class="status-item-action" id="statusCountPlanejamento" title="Obras em planejamento">0</div>
+          </div>
+
+          <!-- Card 2: Em Andamento -->
+          <div class="plannar-status-item" data-filter-status="andamento">
+            <div class="status-item-thumb">
+              <img src="https://images.unsplash.com/photo-1541976590-713941681591?auto=format&fit=crop&w=300&q=80"
+                alt="Obras em andamento">
+            </div>
+            <div class="status-item-info">
+              <h4><span class="legend-dot blue"></span> Obras em Andamento</h4>
+              <p>Canteiros com frentes de trabalho ativas, terraplanagem, pavimentação e boletins de medição periódicos.
+              </p>
+            </div>
+            <div class="status-item-action" id="statusCountAndamento" title="Obras em andamento">0</div>
+          </div>
+
+          <!-- Card 3: Concluídas -->
+          <div class="plannar-status-item" data-filter-status="concluida">
+            <div class="status-item-thumb">
+              <img src="https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?auto=format&fit=crop&w=300&q=80"
+                alt="Obras concluídas">
+            </div>
+            <div class="status-item-info">
+              <h4><span class="legend-dot green"></span> Obras Concluídas</h4>
+              <p>Empreendimentos 100% finalizados e entregues à população com prestação de contas e termo definitivo.
+              </p>
+            </div>
+            <div class="status-item-action" id="statusCountConcluida" title="Obras concluídas">0</div>
+          </div>
+
+          <!-- Card 4: Paradas -->
+          <div class="plannar-status-item" data-filter-status="parada">
+            <div class="status-item-thumb">
+              <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=300&q=80"
+                alt="Obras paradas">
+            </div>
+            <div class="status-item-info">
+              <h4><span class="legend-dot red"></span> Obras Paradas (Atenção Crítica)</h4>
+              <p>Projetos com suspensão temporária, motivo formal de paralisação e plano corretivo para retomada.</p>
+            </div>
+            <div class="status-item-action" id="statusCountParada" title="Obras paradas">0</div>
+          </div>
+
+        </div>
+
+        <div>
+          <a href="#filtersSection" class="btn-plannar-yellow" id="btnVerTodasObras">
+            Ver todas as obras catalogadas »
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- HERO DASHBOARD COM INDICADORES (KPIs) -->
+    <section class="kpi-section" id="kpiSection" aria-label="Indicadores Globais de Obras do Cabo de Santo Agostinho">
+      <div class="kpi-header">
+        <div>
+          <div class="header-municipio-badge" id="headerMunicipioBadge">
+            <i class="fa-solid fa-landmark"></i> Município do Cabo de Santo Agostinho - PE
+          </div>
+          <h3 class="section-title">Painel Geral de Execução Físico-Financeira</h3>
+          <p class="section-subtitle" id="kpiSectionSubtitle">Investimentos mapeados em Cidade Garapu, Gaibu, Ponte dos Carvalhos, Cohab, Suape
+            e Destilaria.</p>
+        </div>
+        <div class="kpi-meta">
+          <span class="badge-updated" style="background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600;">
+            <i class="fa-solid fa-arrows-rotate"></i> Dados Atualizados (SEOBP • PNCP • TCE-PE)
+          </span>
+          <a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho" target="_blank" rel="noopener noreferrer" class="badge-updated" id="transparencyBadgeLink" title="Acessar o Portal da Transparência Oficial" style="text-decoration: none;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> <span id="transparencyBadgeText">Fonte: Portal da Transparência (Cabo de Santo Agostinho)</span>
+          </a>
+          <button class="btn btn-sm btn-outline" id="btnPrintReport" title="Gerar relatório impresso ou salvar em PDF">
+            <i class="fa-solid fa-print"></i> Relatório PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de 5 Cards Principais -->
+      <div class="kpi-grid">
+
+        <!-- Card 1: Total Geral Investido -->
+        <div class="kpi-card kpi-total">
+          <div class="kpi-icon-box">
+            <i class="fa-solid fa-money-bill-trend-up"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Investimento Total Mapeado</span>
+            <span class="kpi-value" id="kpiTotalBudget">R$ 0,00</span>
+            <span class="kpi-subtext" id="kpiTotalSpent">Executado: R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Em Planejamento (Amarelo) -->
+        <div class="kpi-card kpi-status kpi-planejamento" data-filter-status="planejamento" role="button" tabindex="0">
+          <div class="kpi-icon-box">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Em Planejamento</span>
+            <div class="kpi-numbers">
+              <span class="kpi-value" id="kpiCountPlanejamento">0</span>
+              <span class="kpi-tag yellow">Editais</span>
+            </div>
+            <span class="kpi-subtext" id="kpiBudgetPlanejamento">Previsto: R$ 0,00</span>
+          </div>
+          <div class="kpi-card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+        <!-- Card 3: Em Andamento (Azul) -->
+        <div class="kpi-card kpi-status kpi-andamento" data-filter-status="andamento" role="button" tabindex="0">
+          <div class="kpi-icon-box">
+            <i class="fa-solid fa-person-digging"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Em Andamento</span>
+            <div class="kpi-numbers">
+              <span class="kpi-value" id="kpiCountAndamento">0</span>
+              <span class="kpi-tag blue">Canteiros Ativos</span>
+            </div>
+            <span class="kpi-subtext" id="kpiProgressAndamento">Progresso médio: 0%</span>
+          </div>
+          <div class="kpi-card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+        <!-- Card 4: Concluídas (Verde) -->
+        <div class="kpi-card kpi-status kpi-concluida" data-filter-status="concluida" role="button" tabindex="0">
+          <div class="kpi-icon-box">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Concluídas & Entregues</span>
+            <div class="kpi-numbers">
+              <span class="kpi-value" id="kpiCountConcluida">0</span>
+              <span class="kpi-tag green">100% Finalizadas</span>
+            </div>
+            <span class="kpi-subtext" id="kpiBenefitConcluida">Entregas no município</span>
+          </div>
+          <div class="kpi-card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+        <!-- Card 5: Obras Paradas (Vermelho - Alerta) -->
+        <div class="kpi-card kpi-status kpi-parada" data-filter-status="parada" role="button" tabindex="0">
+          <div class="kpi-icon-box pulse-red">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Obras Paradas</span>
+            <div class="kpi-numbers">
+              <span class="kpi-value alert-text" id="kpiCountParada">0</span>
+              <span class="kpi-tag red">Atenção Crítica</span>
+            </div>
+            <span class="kpi-subtext" id="kpiCostParada">Em análise de retomada</span>
+          </div>
+          <div class="kpi-card-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEÇÃO MAPA INTERATIVO GEOLOCALIZADO & CONECTADO AO GOOGLE MAPS -->
+    <section class="map-section" id="mapSection"
+      aria-label="Mapa de Geolocalização das Obras no Cabo de Santo Agostinho">
+      <div class="map-card-container">
+        <div class="map-card-header">
+          <div class="map-title-wrap">
+            <div class="map-badge"><i class="fa-solid fa-location-crosshairs"></i> Geolocalização Conectada</div>
+            <h3 id="mapSectionTitle">Canteiros e Intervenções Urbanas no Cabo de Santo Agostinho</h3>
+          </div>
+
+          <div class="map-actions-group">
+            <!-- Botão de Geolocalização Precisa em Tempo Real (GPS do Usuário) -->
+            <button class="btn btn-sm btn-plannar-yellow" id="btnMinhaLocalizacaoGPS"
+              title="Detectar sua localização precisa em tempo real via GPS do celular/computador">
+              <i class="fa-solid fa-crosshairs"></i> Meu GPS Tempo Real
+            </button>
+
+            <!-- Seletor Rápido de Obra para Voar e Focar no Mapa -->
+            <select id="selectFocarObraNoMapa" class="form-select"
+              style="max-width: 210px; font-size: 0.82rem; padding: 0.4rem 0.75rem; border-radius: var(--radius-full);"
+              title="Selecione uma obra para focar no mapa">
+              <option value="">🎯 Focar em uma Obra...</option>
+            </select>
+
+            <!-- Alternador de Visão de Mapa -->
+            <div class="view-switch-group">
+              <button class="view-toggle-btn active" id="btnModePinos"
+                title="Ver mapa interativo com marcadores coloridos">
+                <i class="fa-solid fa-location-dot"></i> Pinos das Obras
+              </button>
+              <button class="view-toggle-btn" id="btnModeGmapsEmbed" title="Ver Google Maps oficial embutido">
+                <i class="fa-brands fa-google"></i> Google Maps Ao Vivo
+              </button>
+            </div>
+
+            <!-- Botão Direto para o Google Maps em Nova Aba -->
+            <a href="https://www.google.com/maps/search/?api=1&query=Cabo+de+Santo+Agostinho+PE+obras+publicas"
+              target="_blank" rel="noopener noreferrer" class="btn-gmaps btn-gmaps-highlight" id="btnGmapsExternalAll"
+              title="Abrir todas as localizações no Google Maps Oficial">
+              <i class="fa-brands fa-google"></i> Abrir em Nova Aba 🗺️
+            </a>
+          </div>
+
+          <!-- Legenda Visual dos Marcadores do Mapa -->
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot yellow"></span> Planejamento</span>
+            <span class="legend-item"><span class="legend-dot blue"></span> Em Andamento</span>
+            <span class="legend-item"><span class="legend-dot green"></span> Concluída</span>
+            <span class="legend-item"><span class="legend-dot red"></span> Parada</span>
+          </div>
+        </div>
+
+        <!-- 1. Elemento do Leaflet Map (Google Maps Ruas + Satélite Real de Alta Resolução - 100% Funcional e sem marcas d'água) -->
+        <div id="interactiveMap" class="interactive-map"></div>
+
+        <!-- 2. Google Maps Oficial Embutido com Atalhos de Bairro -->
+        <div id="googleMapsEmbedContainer" class="google-maps-embed-container hidden">
+          <div class="gmaps-quick-bar">
+            <span><i class="fa-brands fa-google"></i> Navegação Rápida no Google Maps:</span>
+            <div id="gmapsQuickLocButtons" style="display: inline-flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-xs btn-outline btn-gmaps-loc"
+                data-query="Cidade Garapu Cabo de Santo Agostinho PE">Cidade Garapu</button>
+              <button class="btn btn-xs btn-outline btn-gmaps-loc" data-query="Gaibu Cabo de Santo Agostinho PE">Praia de
+                Gaibu</button>
+              <button class="btn btn-xs btn-outline btn-gmaps-loc"
+                data-query="Ponte dos Carvalhos Cabo de Santo Agostinho PE">Ponte dos Carvalhos</button>
+              <button class="btn btn-xs btn-outline btn-gmaps-loc"
+                data-query="Cohab Cabo de Santo Agostinho PE">Cohab</button>
+              <button class="btn btn-xs btn-outline btn-gmaps-loc" data-query="Porto de Suape PE">Complexo de
+                Suape</button>
+              <button class="btn btn-xs btn-outline btn-gmaps-loc"
+                data-query="Centro Cabo de Santo Agostinho PE">Centro</button>
+            </div>
+          </div>
+          <iframe id="googleMapsIframe" width="100%" height="450" frameborder="0" style="border:0;" allowfullscreen
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=Cabo+de+Santo+Agostinho+PE&t=m&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+        </div>
+
+        <div class="map-footer-hint">
+          <span><i class="fa-solid fa-circle-info"></i> Clique em <strong>"Meu GPS Tempo Real"</strong> para rastrear
+            sua posição precisa. Alterne entre Ruas e Satélite no topo direito do mapa.</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-xs btn-outline" id="btnResetMapView"><i class="fa-solid fa-arrows-to-circle"></i>
+              <span id="btnResetMapViewText">Centralizar no Cabo</span></button>
+            <a href="https://www.google.com/maps?q=-8.2833,-35.0333" target="_blank" rel="noopener noreferrer"
+              class="btn btn-xs btn-outline" style="color: #1a73e8;">
+              <i class="fa-solid fa-satellite"></i> Satélite no Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE PESQUISA, FILTROS E STATUS -->
+    <section class="filters-section" id="filtersSection" aria-label="Filtros e Busca Avançada">
+      <div class="filter-card">
+
+        <!-- Linha 1: Input de Pesquisa Rápida e Alternador de Visão (Cards / Tabela) -->
+        <div class="filter-row-top">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="searchInput"
+              placeholder="Buscar por nome da obra, bairro (Garapu, Gaibu, Ponte dos Carvalhos...), contrato ou empresa..."
+              aria-label="Pesquisar obras">
+            <button class="clear-search-btn hidden" id="clearSearchBtn" title="Limpar busca">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="view-switch-group">
+            <button class="view-toggle-btn active" id="btnViewCards" title="Visualização em Cartões">
+              <i class="fa-solid fa-grip"></i> Grade
+            </button>
+            <button class="view-toggle-btn" id="btnViewTable" title="Visualização em Tabela Detalhada">
+              <i class="fa-solid fa-table-list"></i> Tabela
+            </button>
+          </div>
+        </div>
+
+        <!-- Linha 2: Status Pills Fundamentais -->
+        <div class="status-pills-row">
+          <span class="pills-label"><i class="fa-solid fa-filter"></i> Filtrar Status:</span>
+
+          <button class="status-pill-btn active" data-status="todos">
+            <span>Todas as Obras</span>
+            <span class="pill-count" id="countPillTodos">0</span>
+          </button>
+
+          <button class="status-pill-btn pill-planejamento" data-status="planejamento">
+            <span class="pill-dot yellow"></span>
+            <span>Planejamento</span>
+            <span class="pill-count" id="countPillPlanejamento">0</span>
+          </button>
+
+          <button class="status-pill-btn pill-andamento" data-status="andamento">
+            <span class="pill-dot blue"></span>
+            <span>Em Andamento</span>
+            <span class="pill-count" id="countPillAndamento">0</span>
+          </button>
+
+          <button class="status-pill-btn pill-concluida" data-status="concluida">
+            <span class="pill-dot green"></span>
+            <span>Concluídas</span>
+            <span class="pill-count" id="countPillConcluida">0</span>
+          </button>
+
+          <button class="status-pill-btn pill-parada" data-status="parada">
+            <span class="pill-dot red"></span>
+            <span>Paradas</span>
+            <span class="pill-count" id="countPillParada">0</span>
+          </button>
+        </div>
+
+        <!-- Linha 3: Filtros Avançados -->
+        <div class="advanced-filters-row">
+
+          <!-- Seletor de Município nos Filtros -->
+          <div class="filter-field filter-field-municipio">
+            <label for="cityFilter"><i class="fa-solid fa-city"></i> Município de PE:</label>
+            <select id="cityFilter" class="form-select" aria-label="Filtrar por Município">
+              <option value="todos" selected>🌐 Todos os Municípios (PE Integrado) • 70 obras</option>
+              <option value="cabo">Cabo de Santo Agostinho (21 obras)</option>
+              <option value="recife">Recife (Capital - 13 obras)</option>
+              <option value="jaboatao">Jaboatão dos Guararapes (7 obras)</option>
+              <option value="olinda">Olinda (7 obras)</option>
+              <option value="caruaru">Caruaru (Agreste - 6 obras)</option>
+              <option value="petrolina">Petrolina (Sertão - 6 obras)</option>
+              <option value="paulista">Paulista (3 obras)</option>
+              <option value="ipojuca">Ipojuca (4 obras)</option>
+              <option value="garanhuns">Garanhuns (3 obras)</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="categoryFilter"><i class="fa-solid fa-layer-group"></i> Área Temática:</label>
+            <select id="categoryFilter" class="form-select">
+              <option value="todas">Todas as Áreas</option>
+              <option value="Mobilidade Urbana">Mobilidade Urbana & Asfalto 🛣️</option>
+              <option value="Educação">Educação & Centros 🏫</option>
+              <option value="Habitação">Contenção de Encostas & Habitação 🏠</option>
+              <option value="Saneamento">Saneamento & Macrodrenagem 💧</option>
+              <option value="Lazer & Urbanismo">Lazer, Orla & Turismo 🏖️</option>
+              <option value="Saúde">Saúde & Policlínicas 🏥</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="typeFilter"><i class="fa-solid fa-landmark"></i> Tipo:</label>
+            <select id="typeFilter" class="form-select">
+              <option value="todos">Pública & Privada (Suape)</option>
+              <option value="Pública">Somente Pública (Prefeitura)</option>
+              <option value="Privada">Somente Privada (Porto/Indústria)</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="sortFilter"><i class="fa-solid fa-arrow-down-wide-short"></i> Ordenar Por:</label>
+            <select id="sortFilter" class="form-select">
+              <option value="budget-desc">Maior Orçamento</option>
+              <option value="budget-asc">Menor Orçamento</option>
+              <option value="progress-desc">Maior Avanço Físico (%)</option>
+              <option value="progress-asc">Menor Avanço Físico (%)</option>
+              <option value="title-asc">Nome da Obra (A-Z)</option>
+            </select>
+          </div>
+
+          <button class="btn btn-outline reset-filters-btn" id="btnResetFilters" title="Restaurar todos os filtros">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Limpar
+          </button>
+
+        </div>
+
+        <!-- Feedback de Resultados -->
+        <div class="filter-results-feedback">
+          <span id="resultsCountText">Exibindo obras do município</span>
+          <span class="active-filters-tags" id="activeFiltersTags"></span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LISTAGEM PRINCIPAL DE OBRAS (CARDS E TABELA) -->
+    <section class="works-section" id="worksSection" aria-label="Lista de Obras Monitoradas no Cabo de Santo Agostinho">
+
+      <!-- Visão 1: Grade de Cartões Ricos -->
+      <div class="works-grid" id="worksGridContainer">
+        <!-- Renderizado dinamicamente via app.js -->
+      </div>
+
+      <!-- Visão 2: Tabela Corporativa -->
+      <div class="works-table-container hidden" id="worksTableContainer">
+        <table class="corporate-table" id="worksTable">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Código / Obra</th>
+              <th>Bairro / Localidade</th>
+              <th>Órgão / Responsável</th>
+              <th>Investimento</th>
+              <th>Avanço Físico</th>
+              <th>Google Maps</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="worksTableBody">
+            <!-- Renderizado dinamicamente via app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mensagem quando nenhum resultado é encontrado -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-state-icon">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3>Nenhuma obra encontrada no município com os filtros selecionados</h3>
+        <p>Tente alterar o termo de busca, remover restrições de status ou redefinir todos os filtros de pesquisa.</p>
+        <button class="btn btn-primary" id="btnEmptyReset">Redefinir Filtros</button>
+      </div>
+
+    </section>
+
+    <!-- SEÇÃO OUVIDORIA & PARTICIPAÇÃO SOCIAL -->
+    <section class="citizen-feedback-section" id="ouvidoriaSection"
+      aria-label="Canal de Ouvidoria e Transparência Cidadã de Cabo de Santo Agostinho">
+      <div class="feedback-container">
+
+        <div class="feedback-header">
+          <div class="feedback-title-box">
+            <span class="badge-lai"><i class="fa-solid fa-scale-balanced"></i> Ouvidoria Municipal do Cabo de Santo
+              Agostinho</span>
+            <h2>Canal Direto de Fiscalização Social & Ouvidoria (LAI)</h2>
+            <p>Acompanhe e fiscalize as obras do município. Atendimento oficial pelo telefone <strong>0800 020
+                5544</strong>, WhatsApp <strong>(81) 3524-5544</strong> ou <strong>prefeitura@cabo.pe.gov.br</strong>.
+            </p>
+          </div>
+
+          <button class="btn-plannar-yellow" id="btnAbrirModalOuvidoria">
+            <i class="fa-solid fa-paper-plane"></i> Registrar Manifestação »
+          </button>
+        </div>
+
+        <!-- Consulta de Protocolo -->
+        <div class="protocol-search-box">
+          <label for="inputConsultaProtocolo"><i class="fa-solid fa-magnifying-glass"></i> Consultar Andamento de
+            Protocolo Municipal:</label>
+          <div class="protocol-search-input-group">
+            <input type="text" id="inputConsultaProtocolo" placeholder="Ex: OUV-CABO-2026-1044">
+            <button class="btn btn-secondary" id="btnConsultarProtocolo">Consultar</button>
+          </div>
+          <div id="consultaResultBox" class="consulta-result hidden"></div>
+        </div>
+
+        <!-- Lista de Manifestações Recentes -->
+        <div class="recent-feedback-box">
+          <div class="recent-feedback-header">
+            <div>
+              <h4><i class="fa-solid fa-comments"></i> Últimas Manifestações Registradas pelos Munícipes</h4>
+              <span class="text-muted">Transparência em conformidade com a Lei de Acesso à Informação (Lei 12.527/2011)</span>
+            </div>
+            <button type="button" class="btn-plannar-yellow btn-sm" id="btnNovaManifestacaoSec" style="white-space: nowrap;">
+              <i class="fa-solid fa-plus-circle"></i> Adicionar Nova Manifestação »
+            </button>
+          </div>
+          <div class="feedback-cards-grid" id="feedbackCardsGrid">
+            <!-- Renderizado dinamicamente via app.js -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== RODAPÉ (ESTILO PLANNAR) ==================== -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <div class="footer-col brand-col">
+        <div class="brand-group">
+          <div class="brand-flag-box" title="Bandeira do Estado de Pernambuco">
+            <img src="bandeira-pe.svg" alt="Bandeira do Estado de Pernambuco" class="brand-flag-img">
+          </div>
+          <div class="brand-text">
+            <h3 class="brand-title">OBRAS <span>PE</span></h3>
+            <p class="brand-subtitle">Prefeitura Municipal do Cabo de Santo Agostinho - PE</p>
+          </div>
+        </div>
+        <p class="footer-description">
+          Portal <strong>Obras PE</strong>: monitoramento físico-financeiro integrado com o <strong>Portal da
+            Transparência</strong> (<a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho" target="_blank"
+            rel="noopener noreferrer">transparencia.cabo.pe.gov.br</a>) e geolocalização conectada ao <strong>Google
+            Maps</strong>.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Categorias de Obras</h4>
+        <ul class="footer-links">
+          <li><a href="#" class="footer-status-link" data-status="planejamento"><span class="legend-dot yellow"></span>
+              Obras em Planejamento</a></li>
+          <li><a href="#" class="footer-status-link" data-status="andamento"><span class="legend-dot blue"></span> Obras
+              em Andamento</a></li>
+          <li><a href="#" class="footer-status-link" data-status="concluida"><span class="legend-dot green"></span>
+              Obras Concluídas</a></li>
+          <li><a href="#" class="footer-status-link" data-status="parada"><span class="legend-dot red"></span> Obras
+              Paradas</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Portais da Transparência Oficiais</h4>
+        <ul class="footer-links">
+          <li><a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Cabo de Santo Agostinho</a></li>
+          <li><a href="https://petrolina.pe.gov.br/portal-da-transparencia/"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Petrolina</a></li>
+          <li><a href="https://portaldatransparencia.jaboatao.pe.gov.br/recursos-humanos/folhaservidor"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Jaboatão dos Guararapes</a></li>
+          <li><a href="https://caruaru.pe.gov.br/portal-da-transparencia/"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Caruaru</a></li>
+          <li><a href="https://portaldatransparencia.gov.br/localidades/2609600-olinda"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Olinda (Portal da Transparência)</a></li>
+          <li><a href="https://transparencia.recife.pe.gov.br"
+              target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Recife (Capital)</a></li>
+          <li><a href="javascript:void(0)" id="footerExportData"><i class="fa-solid fa-database"></i> Exportar Dados (JSON)</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Atendimento Direto</h4>
+        <p class="footer-audit-text" style="color: #cbd5e1; line-height: 1.6;">
+          <strong>Telefone Geral:</strong> (81) 3524-5544<br>
+          <strong>Ouvidoria Gratuita:</strong> 0800 020 5544<br>
+          <strong>WhatsApp:</strong> (81) 3524-5544<br>
+          <strong>E-mail:</strong> prefeitura@cabo.pe.gov.br
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Obras PE - Prefeitura Municipal do Cabo de Santo Agostinho (PE). Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: DETALHES COMPLETOS DA OBRA ==================== -->
+  <div class="modal-overlay hidden" id="modalDetalhes">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+
+        <!-- Cabeçalho do Modal -->
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <div class="modal-tags-bar">
+              <span class="badge-status-lg" id="modalStatusBadge">Status</span>
+              <span class="badge-category-lg" id="modalCategoryBadge">Categoria</span>
+              <span class="badge-type-lg" id="modalTypeBadge">Pública</span>
+              <span class="modal-code" id="modalCodeBadge">SEOBP-001/24</span>
+            </div>
+            <h2 class="modal-title" id="modalObraTitle">Título da Obra</h2>
+            <p class="modal-address" id="modalObraAddress"><i class="fa-solid fa-location-dot"></i> Endereço no Cabo de
+              Santo Agostinho</p>
+          </div>
+          <button class="modal-close-btn" id="btnCloseModalDetalhes" aria-label="Fechar Modal">&times;</button>
+        </div>
+
+        <!-- Abas de Navegação Interna do Modal -->
+        <div class="modal-tabs">
+          <button class="modal-tab-btn active" data-tab="tabGeral"><i class="fa-solid fa-circle-info"></i> Visão Geral &
+            Contrato</button>
+          <button class="modal-tab-btn" data-tab="tabFinanceiro"><i class="fa-solid fa-chart-column"></i> Físico &
+            Financeiro</button>
+          <button class="modal-tab-btn" data-tab="tabFotos"><i class="fa-solid fa-images"></i> Galeria de Fotos (<span
+              id="modalPhotoCount">0</span>)</button>
+          <button class="modal-tab-btn" data-tab="tabDocumentos"><i class="fa-solid fa-file-contract"></i> Editais &
+            Documentos</button>
+          <button class="modal-tab-btn" data-tab="tabHistorico"><i class="fa-solid fa-timeline"></i> Linha do
+            Tempo</button>
+        </div>
+
+        <!-- Corpo das Abas -->
+        <div class="modal-body">
+
+          <!-- BANNER ESPECIAL DE CONEXÃO DIRETA COM O GOOGLE MAPS -->
+          <div class="modal-gmaps-banner" id="modalGmapsBanner">
+            <div class="gmaps-info">
+              <i class="fa-brands fa-google"></i>
+              <div>
+                <strong>Visualização Geográfica no Google Maps</strong>
+                <p id="modalGmapsAddressText" style="font-size: 0.82rem; color: #475569;">Ver traçado exato, navegação
+                  GPS, fotos de satélite e Street View.</p>
+              </div>
+            </div>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-gmaps btn-gmaps-highlight"
+              id="btnModalOpenGmaps">
+              <i class="fa-solid fa-diamond-turn-right"></i> Como Chegar via Google Maps »
+            </a>
+          </div>
+
+          <!-- ABA 1: VISÃO GERAL -->
+          <div class="tab-pane active" id="tabGeral">
+
+            <!-- ALERTA DE OBRA PARADA -->
+            <div class="stoppage-alert-box hidden" id="modalStoppageAlert">
+              <div class="stoppage-alert-header">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                  <h4 class="stoppage-title">ALERTA CRÍTICO: OBRA PARALISADA</h4>
+                  <span class="stoppage-date" id="modalStoppageDate">Paralisada em: --/--/----</span>
+                </div>
+              </div>
+              <div class="stoppage-alert-body">
+                <div class="stoppage-reason-block">
+                  <strong><i class="fa-solid fa-ban"></i> Motivo da Paralisação:</strong>
+                  <p id="modalStoppageReason">Texto explicativo do motivo do embargo ou paralisação.</p>
+                </div>
+                <div class="stoppage-action-block">
+                  <strong><i class="fa-solid fa-wrench"></i> Ações Corretivas em Andamento para Retomada:</strong>
+                  <p id="modalStoppageAction">Ações detalhadas pela Secretaria de Obras.</p>
+                </div>
+                <div class="stoppage-resume-block">
+                  <strong><i class="fa-regular fa-calendar-check"></i> Previsão Estimada de Reinício:</strong>
+                  <span id="modalStoppageResume" class="badge-resume">--/--/----</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCO DE OBRA CONCLUÍDA -->
+            <div class="completed-banner-box hidden" id="modalCompletedBanner">
+              <div class="completed-icon"><i class="fa-solid fa-award"></i></div>
+              <div class="completed-info">
+                <h4>OBRA CONCLUÍDA E ENTREGUE</h4>
+                <p id="modalInaugurationText">Inauguração oficial realizada em: --/--/----</p>
+                <div class="completed-stats-row">
+                  <div><strong>Custo Final Real:</strong> <span id="modalFinalCostText">R$ 0,00</span></div>
+                  <div><strong>Variação Orçamentária:</strong> <span id="modalCostVariationText">Dentro do
+                      previsto</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="general-grid">
+              <div class="general-card">
+                <h4 class="card-section-title"><i class="fa-solid fa-align-left"></i> Descrição do Empreendimento</h4>
+                <p id="modalDescription" class="text-body-highlight">Descrição detalhada...</p>
+
+                <h4 class="card-section-title mt-3"><i class="fa-solid fa-heart-pulse"></i> Impacto Social / Benefício à
+                  População do Cabo</h4>
+                <div class="impact-box" id="modalImpactBox">
+                  <i class="fa-solid fa-bullseye"></i>
+                  <p id="modalImpactText">Benefício gerado para a cidade...</p>
+                </div>
+              </div>
+
+              <div class="general-card">
+                <h4 class="card-section-title"><i class="fa-solid fa-building-columns"></i> Dados Administrativos &
+                  Responsáveis</h4>
+                <ul class="data-list">
+                  <li>
+                    <span class="data-label">Órgão Gestor:</span>
+                    <strong class="data-val" id="modalEntity">Prefeitura do Cabo - SEOBP</strong>
+                  </li>
+                  <li>
+                    <span class="data-label">Empresa Contratada:</span>
+                    <strong class="data-val" id="modalContractor">--</strong>
+                  </li>
+                  <li>
+                    <span class="data-label">Número do Contrato:</span>
+                    <span class="data-val code-font" id="modalContractNum">--</span>
+                  </li>
+                  <li>
+                    <span class="data-label">Responsável Técnico / CREA:</span>
+                    <span class="data-val" id="modalSupervisor">--</span>
+                  </li>
+                  <li>
+                    <span class="data-label">Início Previsto:</span>
+                    <span class="data-val" id="modalPlannedStart">--/--/----</span>
+                  </li>
+                  <li>
+                    <span class="data-label">Início Efetivo:</span>
+                    <span class="data-val" id="modalActualStart">--/--/----</span>
+                  </li>
+                  <li>
+                    <span class="data-label">Conclusão Prevista:</span>
+                    <span class="data-val" id="modalPlannedEnd">--/--/----</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ABA 2: FÍSICO E FINANCEIRO -->
+          <div class="tab-pane" id="tabFinanceiro">
+            <div class="financial-dashboard-grid">
+              <div class="financial-kpi-card">
+                <span class="fin-label">Orçamento Previsto</span>
+                <span class="fin-value" id="modalBudgetEstimated">R$ 0,00</span>
+              </div>
+              <div class="financial-kpi-card">
+                <span class="fin-label">Investimento Despendido</span>
+                <span class="fin-value text-blue" id="modalBudgetSpent">R$ 0,00</span>
+              </div>
+              <div class="financial-kpi-card">
+                <span class="fin-label">Saldo Orçamentário</span>
+                <span class="fin-value text-green" id="modalBudgetRemaining">R$ 0,00</span>
+              </div>
+            </div>
+
+            <div class="progress-detailed-block">
+              <div class="progress-row-item">
+                <div class="progress-title-row">
+                  <span><strong>Avanço Físico Realizado:</strong> Canteiro e Medições Aprovadas pela SEOBP</span>
+                  <span class="progress-percentage-tag" id="modalPhysicalTag">0%</span>
+                </div>
+                <div class="custom-progress-bar">
+                  <div class="progress-fill fill-physical" id="modalPhysicalFill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="progress-row-item mt-3">
+                <div class="progress-title-row">
+                  <span><strong>Cronograma Previsto (Esperado):</strong> Meta Cronológica Municipal</span>
+                  <span class="progress-percentage-tag gray" id="modalPlannedTag">0%</span>
+                </div>
+                <div class="custom-progress-bar">
+                  <div class="progress-fill fill-planned" id="modalPlannedFill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="progress-row-item mt-3">
+                <div class="progress-title-row">
+                  <span><strong>Execução Financeira:</strong> Recursos Liquidados e Pagos vs Total</span>
+                  <span class="progress-percentage-tag green" id="modalFinancialTag">0%</span>
+                </div>
+                <div class="custom-progress-bar">
+                  <div class="progress-fill fill-financial" id="modalFinancialFill" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-box mt-4">
+              <h4><i class="fa-solid fa-chart-line"></i> Comparativo de Desempenho e Medições</h4>
+              <div class="comparison-badges-bar">
+                <div class="comp-badge" id="modalExecutionStatusBadge">
+                  <i class="fa-solid fa-check"></i> Cronograma no ritmo esperado
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 3: FOTOS -->
+          <div class="tab-pane" id="tabFotos">
+            <div class="photos-tab-header">
+              <div>
+                <h4>Registro Fotográfico e Vistorias no Cabo de Santo Agostinho</h4>
+                <p>Acompanhe a evolução visual da obra por meio de registros de medição da engenharia.</p>
+              </div>
+            </div>
+            <div class="photo-gallery-grid" id="modalGalleryGrid"></div>
+          </div>
+
+          <!-- ABA 4: DOCUMENTOS -->
+          <div class="tab-pane" id="tabDocumentos">
+            <div class="docs-header">
+              <h4>Arquivos, Editais, Plantas e Laudos de Medição SEOBP</h4>
+              <p>Transparência total dos atos administrativos publicados no Diário Oficial e Portal da Transparência.
+              </p>
+            </div>
+            <div class="docs-list" id="modalDocsList"></div>
+          </div>
+
+          <!-- ABA 5: TIMELINE -->
+          <div class="tab-pane" id="tabHistorico">
+            <div class="timeline-header">
+              <h4>Ciclo de Vida do Empreendimento</h4>
+              <p>Histórico cronológico de publicações, ordens de serviço e vistorias da Prefeitura.</p>
+            </div>
+            <div class="vertical-timeline" id="modalTimelineList"></div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <a href="https://transparencia.cabo.pe.gov.br/app/pe/cabo-de-santo-agostinho" target="_blank" rel="noopener noreferrer" class="btn btn-outline" id="btnModalTransparencia" title="Consultar contrato e empenhos oficiais no Portal da Transparência">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Consultar no Portal da Transparência
+          </a>
+          <button class="btn btn-outline" id="btnModalOuvidoriaDireta">
+            <i class="fa-solid fa-comment-dots"></i> Manifestar sobre esta Obra
+          </button>
+          <button class="btn btn-primary" id="btnModalFecharInferior">Fechar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CADASTRO / EDIÇÃO DE OBRA (CMS) ==================== -->
+  <div class="modal-overlay hidden" id="modalCmsObra">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-role"><i class="fa-solid fa-pen-to-square"></i> Painel Administrativo SEOBP</span>
+            <h2 class="modal-title" id="cmsModalTitle">Cadastrar Nova Obra no Cabo</h2>
+            <p class="modal-address">Preencha os dados técnicos, orçamentários e de localização do projeto no município.
+            </p>
+          </div>
+          <button class="modal-close-btn" id="btnCloseCmsModal">&times;</button>
+        </div>
+
+        <form id="cmsObraForm" class="cms-form">
+          <input type="hidden" id="formObraId" value="">
+
+          <div class="form-grid">
+            <div class="form-group col-12">
+              <label for="formTitle">Nome Oficial da Obra / Empreendimento *</label>
+              <input type="text" id="formTitle" class="form-input" required
+                placeholder="Ex: Pavimentação e Drenagem no Bairro Pontezinha">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formType">Tipo de Obra *</label>
+              <select id="formType" class="form-select" required>
+                <option value="Pública">Pública (Prefeitura do Cabo)</option>
+                <option value="Privada">Privada (Complexo de Suape / Indústria)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formCategory">Área Temática / Categoria *</label>
+              <select id="formCategory" class="form-select" required>
+                <option value="Mobilidade Urbana">Mobilidade Urbana & Asfalto</option>
+                <option value="Educação">Educação & Escolas</option>
+                <option value="Habitação">Habitação & Contenção de Encostas</option>
+                <option value="Saneamento">Saneamento & Macrodrenagem</option>
+                <option value="Lazer & Urbanismo">Lazer, Orla & Turismo</option>
+                <option value="Saúde">Saúde & Policlínicas</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formStatus">Status Atual do Ciclo de Vida *</label>
+              <select id="formStatus" class="form-select status-selector" required>
+                <option value="planejamento">🟡 Obras em Planejamento</option>
+                <option value="andamento">🔵 Obras em Andamento</option>
+                <option value="concluida">🟢 Obras Concluídas</option>
+                <option value="parada">🔴 Obras Paradas (Crítico)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formPhysicalPercent">Progresso Físico Real (%) *</label>
+              <input type="number" id="formPhysicalPercent" class="form-input" min="0" max="100" value="0" required>
+            </div>
+
+            <!-- CONDICIONAL: PARADA -->
+            <div class="form-group col-12 conditional-block stopped-fields hidden" id="cmsStoppedFields">
+              <div class="conditional-header alert-head">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <strong>Dados Obrigatórios para Obras Paralisadas:</strong>
+              </div>
+              <div class="form-grid mt-2">
+                <div class="form-group col-12">
+                  <label for="formStoppedReason">Motivo da Paralisação *</label>
+                  <textarea id="formStoppedReason" class="form-textarea" rows="2"
+                    placeholder="Ex: Embargo ambiental CPRH, rescisão contratual com a construtora..."></textarea>
+                </div>
+                <div class="form-group col-6">
+                  <label for="formStoppedDate">Data da Paralisação *</label>
+                  <input type="date" id="formStoppedDate" class="form-input">
+                </div>
+                <div class="form-group col-6">
+                  <label for="formExpectedResumeDate">Previsão de Reinício</label>
+                  <input type="date" id="formExpectedResumeDate" class="form-input">
+                </div>
+                <div class="form-group col-12">
+                  <label for="formCorrectiveAction">Ações Corretivas em Andamento para Retomada *</label>
+                  <textarea id="formCorrectiveAction" class="form-textarea" rows="2"
+                    placeholder="Ex: Novo edital de relicitação publicado no Diário Oficial..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONDICIONAL: CONCLUÍDA -->
+            <div class="form-group col-12 conditional-block completed-fields hidden" id="cmsCompletedFields">
+              <div class="conditional-header success-head">
+                <i class="fa-solid fa-circle-check"></i>
+                <strong>Dados de Conclusão e Inauguração:</strong>
+              </div>
+              <div class="form-grid mt-2">
+                <div class="form-group col-6">
+                  <label for="formInaugurationDate">Data Oficial de Entrega / Inauguração</label>
+                  <input type="date" id="formInaugurationDate" class="form-input">
+                </div>
+                <div class="form-group col-6">
+                  <label for="formFinalCost">Custo Final Real Realizado (R$)</label>
+                  <input type="number" id="formFinalCost" class="form-input" placeholder="Ex: 4120000">
+                </div>
+              </div>
+            </div>
+
+            <!-- Orçamento -->
+            <div class="form-group col-6">
+              <label for="formBudgetEstimated">Orçamento Estimado / Previsto (R$) *</label>
+              <input type="number" id="formBudgetEstimated" class="form-input" min="0" required
+                placeholder="Ex: 12000000">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formBudgetSpent">Valor Já Despendido / Medido (R$)</label>
+              <input type="number" id="formBudgetSpent" class="form-input" min="0" value="0" placeholder="Ex: 5000000">
+            </div>
+
+            <!-- Prazos -->
+            <div class="form-group col-6">
+              <label for="formPlannedStart">Data Início Prevista</label>
+              <input type="date" id="formPlannedStart" class="form-input">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formPlannedEnd">Data Conclusão Prevista</label>
+              <input type="date" id="formPlannedEnd" class="form-input">
+            </div>
+
+            <!-- Gestão e Contrato -->
+            <div class="form-group col-6">
+              <label for="formEntity">Órgão Responsável / Contratante *</label>
+              <input type="text" id="formEntity" class="form-input" required
+                value="Prefeitura Municipal do Cabo de Santo Agostinho - SEOBP">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formContractor">Empresa Executora / Construtora</label>
+              <input type="text" id="formContractor" class="form-input" placeholder="Ex: Construtora Litoral Sul Ltda">
+            </div>
+
+            <!-- Localização -->
+            <div class="form-group col-6">
+              <label for="formCity">Município / Estado *</label>
+              <input type="text" id="formCity" class="form-input" required value="Cabo de Santo Agostinho - PE">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formNeighborhood">Bairro / Localidade *</label>
+              <select id="formNeighborhood" class="form-select">
+                <option value="Cidade Garapu">Cidade Garapu</option>
+                <option value="Ponte dos Carvalhos">Ponte dos Carvalhos</option>
+                <option value="Gaibu">Gaibu</option>
+                <option value="Cohab">Cohab</option>
+                <option value="Destilaria / Torrinha">Destilaria / Torrinha</option>
+                <option value="Bairro São Francisco">Bairro São Francisco</option>
+                <option value="Enseada dos Corais">Enseada dos Corais</option>
+                <option value="Complexo de Suape">Complexo de Suape</option>
+                <option value="Centro Histórico">Centro Histórico</option>
+                <option value="Pontezinha">Pontezinha</option>
+                <option value="Charneca">Charneca</option>
+              </select>
+            </div>
+
+            <div class="form-group col-12">
+              <label for="formAddress">Endereço / Referência no Bairro</label>
+              <input type="text" id="formAddress" class="form-input" placeholder="Ex: Rua 14 c/ Av. Paulo Afonso">
+            </div>
+
+            <div class="form-group col-12">
+              <label for="formDescription">Descrição Completa do Projeto *</label>
+              <textarea id="formDescription" class="form-textarea" rows="3" required
+                placeholder="Detalhes dos serviços previstos no escopo da obra..."></textarea>
+            </div>
+
+            <div class="form-group col-12">
+              <label for="formImpact">Impacto e Benefício à População do Cabo</label>
+              <input type="text" id="formImpact" class="form-input"
+                placeholder="Ex: Beneficiará mais de 15.000 moradores com drenagem e pavimentação.">
+            </div>
+
+            <div class="form-group col-12">
+              <label for="formPhotoUrl">URL de Foto de Destaque do Canteiro (Opcional)</label>
+              <input type="url" id="formPhotoUrl" class="form-input" placeholder="https://images.unsplash.com/...">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btnCancelCms">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveCms">
+              <i class="fa-solid fa-floppy-disk"></i> Salvar Obra no Sistema
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: OUVIDORIA / LAI ==================== -->
+  <div class="modal-overlay hidden" id="modalOuvidoria">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-lai"><i class="fa-solid fa-bullhorn"></i> Ouvidoria Municipal</span>
+            <h2 class="modal-title">Nova Manifestação Cidadã - Cabo de Santo Agostinho</h2>
+            <p class="modal-address">Canal oficial de atendimento com protocolo oficial de acompanhamento.</p>
+          </div>
+          <button class="modal-close-btn" id="btnCloseOuvidoriaModal">&times;</button>
+        </div>
+
+        <form id="ouvidoriaForm" class="cms-form">
+          <div class="form-grid">
+            <div class="form-group col-12">
+              <label for="ouvObraSelect">Obra Relacionada no Município *</label>
+              <select id="ouvObraSelect" class="form-select" required></select>
+            </div>
+
+            <div class="form-group col-12">
+              <label for="ouvCategory">Tipo de Manifestação *</label>
+              <select id="ouvCategory" class="form-select" required>
+                <option value="Solicitação de Informação">Solicitação de Informação (LAI)</option>
+                <option value="Denúncia de Paralisação ou Atraso">Denúncia de Paralisação ou Atraso</option>
+                <option value="Vistoria Técnica">Pedido de Fiscalização / Vistoria</option>
+                <option value="Sugestão ou Elogio">Sugestão ou Elogio</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="ouvName">Seu Nome Completo *</label>
+              <input type="text" id="ouvName" class="form-input" required placeholder="Ex: Severino Silva">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="ouvEmail">Seu E-mail para Contato *</label>
+              <input type="email" id="ouvEmail" class="form-input" required placeholder="seu.email@exemplo.com">
+            </div>
+
+            <div class="form-group col-12">
+              <label for="ouvMessage">Descrição da Manifestação *</label>
+              <textarea id="ouvMessage" class="form-textarea" rows="4" required
+                placeholder="Descreva com detalhes sua dúvida ou o que você observou na obra do Cabo de Santo Agostinho..."></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btnCancelOuvidoria">Cancelar</button>
+            <button type="submit" class="btn-plannar-yellow">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Manifestação »
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PROTOCOLO GERADO ==================== -->
+  <div class="modal-overlay hidden" id="modalProtocolSuccess">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content text-center" style="padding: 1.5rem;">
+        <div class="success-icon-wrap">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>Manifestação Registrada com Sucesso!</h3>
+        <p class="text-muted">Guarde o número do seu protocolo para consulta na Ouvidoria do Cabo:</p>
+        <div class="protocol-box" id="protocolDisplay">OUV-CABO-2026-0000</div>
+        <p class="small-text">Registrado na Ouvidoria Municipal. Prazo de resposta: até 5 dias úteis (Lei 12.527/2011).
+        </p>
+        <button type="button" class="btn-plannar-yellow mt-3" id="btnOkProtocolSuccess" style="margin: 0 auto;">Entendido »</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: TECLAS DE ATALHO (ALT+C) ==================== -->
+  <div class="modal-overlay hidden" id="modalKeyboardShortcuts" role="dialog" aria-modal="true" aria-labelledby="titleShortcutsModal">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-keyboard"></i> Acessibilidade & Navegação Ágil</span>
+            <h2 class="modal-title" id="titleShortcutsModal">Teclas de Atalho do Portal (ALT+C)</h2>
+            <p class="modal-address">Navegue pelas funções do portal usando os atalhos de teclado padrão do governo.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnCloseShortcutsModal" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="shortcuts-grid">
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + C</span>
+              <div class="shortcut-desc">
+                <strong>Painel de Atalhos</strong>
+                <span>Abre esta lista de atalhos e comandos</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">SHIFT + W</span>
+              <div class="shortcut-desc">
+                <strong>Mapa do Site</strong>
+                <span>Visualiza o organograma completo de seções</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + 5</span>
+              <div class="shortcut-desc">
+                <strong>Acessibilidade</strong>
+                <span>Ajusta contraste, zoom e leitores de tela</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + X</span>
+              <div class="shortcut-desc">
+                <strong>Website Oficial</strong>
+                <span>Acessa o portal municipal da Prefeitura</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + 1</span>
+              <div class="shortcut-desc">
+                <strong>Ir para o Início</strong>
+                <span>Retorna ao topo e apresentação principal</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + 2</span>
+              <div class="shortcut-desc">
+                <strong>Campo de Busca</strong>
+                <span>Foca instantaneamente na barra de pesquisa</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + 3</span>
+              <div class="shortcut-desc">
+                <strong>Mapa de Obras</strong>
+                <span>Desce até a visualização no Google Maps</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ALT + 4</span>
+              <div class="shortcut-desc">
+                <strong>Ouvidoria & LAI</strong>
+                <span>Acessa manifestações e Lei de Acesso</span>
+              </div>
+            </div>
+            <div class="shortcut-card">
+              <span class="kbd-key">ESC</span>
+              <div class="shortcut-desc">
+                <strong>Fechar Janelas</strong>
+                <span>Fecha qualquer modal ou menu suspenso ativo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnOkShortcuts">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: MAPA DO SITE (SHIFT+W) ==================== -->
+  <div class="modal-overlay hidden" id="modalSitemap" role="dialog" aria-modal="true" aria-labelledby="titleSitemapModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-sitemap"></i> Guia de Navegação Completo</span>
+            <h2 class="modal-title" id="titleSitemapModal">Mapa do Site - Obras PE (SHIFT+W)</h2>
+            <p class="modal-address">Cabo de Santo Agostinho • Relação estruturada de todas as seções e serviços municipais.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnCloseSitemapModal" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="sitemap-tree-grid">
+            <div class="sitemap-column">
+              <div class="sitemap-heading"><i class="fa-solid fa-house"></i> 1. Página Inicial</div>
+              <ul class="sitemap-links-list">
+                <li><a href="#heroSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Apresentação & Destaques</a></li>
+                <li><a href="#statusSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Etapas do Ciclo de Obras</a></li>
+                <li><a href="#filtersSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Catálogo de Obras Cadastradas</a></li>
+                <li><a href="#kpiSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Painel Geral de Execução</a></li>
+              </ul>
+            </div>
+
+            <div class="sitemap-column">
+              <div class="sitemap-heading"><i class="fa-solid fa-building"></i> 2. Estrutura Municipal</div>
+              <ul class="sitemap-links-list">
+                <li><a href="javascript:void(0)" class="sitemap-trigger-estrutura" data-tab="gabinete">Gabinete do Prefeito</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-estrutura" data-tab="seobp">SEOBP - Sec. Executiva de Obras</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-estrutura" data-tab="infra">Sec. de Infraestrutura e Serviços</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-estrutura" data-tab="planejamento">Sec. de Planejamento e Meio Ambiente</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-estrutura" data-tab="organograma">Organograma & Equipe Técnica</a></li>
+              </ul>
+            </div>
+
+            <div class="sitemap-column">
+              <div class="sitemap-heading"><i class="fa-solid fa-magnifying-glass"></i> 3. Consultas Públicas</div>
+              <ul class="sitemap-links-list">
+                <li><a href="#filtersSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Pesquisa Rápida e Filtros</a></li>
+                <li><a href="#mapSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Mapa no Google Maps (GPS ao Vivo)</a></li>
+                <li><a href="#kpiSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Indicadores Financeiros (KPIs)</a></li>
+                <li><a href="#ouvidoriaSection" class="sitemap-nav-link" data-close-modal="modalSitemap">Consulta de Protocolo Ouvidoria</a></li>
+              </ul>
+            </div>
+
+            <div class="sitemap-column">
+              <div class="sitemap-heading"><i class="fa-solid fa-folder-open"></i> 4. Publicações & Transparência</div>
+              <ul class="sitemap-links-list">
+                <li><a href="javascript:void(0)" class="sitemap-trigger-publicacoes" data-tab="editais">Editais & Chamamentos Públicos</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-publicacoes" data-tab="relatorios">Relatórios de Medição (SEOBP)</a></li>
+                <li><a href="javascript:void(0)" class="sitemap-trigger-publicacoes" data-tab="legislacao">Legislação e Decretos</a></li>
+                <li><a href="https://transparencia.cabo.pe.gov.br" target="_blank" rel="noopener noreferrer">Portal da Transparência Oficial</a></li>
+                <li><a href="https://tce.pe.gov.br" target="_blank" rel="noopener noreferrer">Prestação de Contas TCE-PE</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnOkSitemap">Fechar Mapa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: ACESSIBILIDADE (ALT+5) ==================== -->
+  <div class="modal-overlay hidden" id="modalAccessibility" role="dialog" aria-modal="true" aria-labelledby="titleAccessibilityModal">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-universal-access"></i> Acessibilidade Digital</span>
+            <h2 class="modal-title" id="titleAccessibilityModal">Recursos de Acessibilidade (ALT+5)</h2>
+            <p class="modal-address">Diretrizes de Acessibilidade do Governo Federal (e-MAG) e Padrões W3C/WCAG 2.1.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnCloseAccessibilityModal" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="access-controls-box">
+            <h4><i class="fa-solid fa-font"></i> Tamanho do Texto</h4>
+            <div class="access-btn-row">
+              <button type="button" class="btn btn-outline btn-access-font" id="btnFontDec" title="Diminuir fonte">
+                <i class="fa-solid fa-minus"></i> A- (Diminuir)
+              </button>
+              <button type="button" class="btn btn-outline btn-access-font" id="btnFontReset" title="Tamanho padrão">
+                A (Padrão 100%)
+              </button>
+              <button type="button" class="btn btn-outline btn-access-font" id="btnFontInc" title="Aumentar fonte">
+                <i class="fa-solid fa-plus"></i> A+ (Aumentar)
+              </button>
+            </div>
+          </div>
+
+          <div class="access-controls-box mt-3">
+            <h4><i class="fa-solid fa-circle-half-stroke"></i> Contraste e Modo Visual</h4>
+            <div class="access-btn-row">
+              <button type="button" class="btn btn-plannar-yellow" id="btnToggleContrastAccess">
+                <i class="fa-solid fa-circle-half-stroke"></i> Alternar Alto Contraste (Claro / Escuro)
+              </button>
+            </div>
+          </div>
+
+          <div class="access-info-note mt-3">
+            <strong><i class="fa-solid fa-circle-info"></i> Compatibilidade com Leitores de Tela:</strong>
+            <p>Este portal é otimizado com marcas semânticas HTML5, atributos ARIA e tags de acessibilidade compatíveis com NVDA, JAWS, VoiceOver e TalkBack.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnOkAccessibility">Concluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: BUSCA AVANÇADA ==================== -->
+  <div class="modal-overlay hidden" id="modalAdvancedSearch" role="dialog" aria-modal="true" aria-labelledby="titleAdvSearchModal">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-magnifying-glass"></i> Filtros Combinados</span>
+            <h2 class="modal-title" id="titleAdvSearchModal">Busca Avançada de Obras</h2>
+            <p class="modal-address">Pesquise por bairro, termo específico, status da execução e área temática.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnCloseAdvSearchModal" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="advSearchForm" class="cms-form" style="padding-top: 1rem;">
+          <div class="form-grid">
+            <div class="form-group col-12">
+              <label for="advSearchTerm">Termo da Pesquisa / Nome da Obra / Contrato</label>
+              <input type="text" id="advSearchTerm" class="form-input" placeholder="Ex: Pavimentação, Creche, Drenagem, Ponte...">
+            </div>
+
+            <div class="form-group col-6">
+              <label for="advSearchNeighborhood">Bairro / Região do Cabo</label>
+              <select id="advSearchNeighborhood" class="form-select">
+                <option value="todos">Todos os Bairros</option>
+                <option value="Cidade Garapu">Cidade Garapu</option>
+                <option value="Gaibu">Praia de Gaibu</option>
+                <option value="Ponte dos Carvalhos">Ponte dos Carvalhos</option>
+                <option value="Cohab">Cohab</option>
+                <option value="Porto de Suape">Porto / Complexo de Suape</option>
+                <option value="Centro">Centro do Cabo</option>
+                <option value="Enseada dos Corais">Enseada dos Corais</option>
+                <option value="Destilaria">Destilaria</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="advSearchStatus">Status da Obra</label>
+              <select id="advSearchStatus" class="form-select">
+                <option value="todos">Todos os Status</option>
+                <option value="planejamento">Planejamento</option>
+                <option value="andamento">Em Andamento</option>
+                <option value="concluida">Concluída</option>
+                <option value="parada">Parada (Atenção Crítica)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="advSearchCategory">Área Temática</label>
+              <select id="advSearchCategory" class="form-select">
+                <option value="todas">Todas as Áreas</option>
+                <option value="Mobilidade Urbana">Mobilidade Urbana & Asfalto</option>
+                <option value="Educação">Educação & Centros</option>
+                <option value="Saúde">Saúde & Policlínicas</option>
+                <option value="Turismo & Lazer">Turismo & Litoral</option>
+                <option value="Desenvolvimento Econômico">Infraestrutura Industrial (Suape)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="advSearchSort">Ordenação</label>
+              <select id="advSearchSort" class="form-select">
+                <option value="budget-desc">Maior Orçamento Primeiro</option>
+                <option value="budget-asc">Menor Orçamento Primeiro</option>
+                <option value="progress-desc">Maior Progresso Físico (%)</option>
+                <option value="progress-asc">Menor Progresso Físico (%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btnResetAdvSearch">Limpar Filtros</button>
+            <button type="submit" class="btn-plannar-yellow">
+              <i class="fa-solid fa-magnifying-glass"></i> Aplicar e Filtrar Obras »
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 9: ESTRUTURA INSTITUCIONAL ==================== -->
+  <div class="modal-overlay hidden" id="modalEstrutura" role="dialog" aria-modal="true" aria-labelledby="titleEstruturaModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-building"></i> Organização Pública</span>
+            <h2 class="modal-title" id="titleEstruturaModal">Estrutura de Gestão de Obras</h2>
+            <p class="modal-address">Prefeitura Municipal do Cabo de Santo Agostinho • Órgãos e Secretarias Responsáveis.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnCloseEstruturaModal" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab-btn active" data-tab-content="tabGabinete">Gabinete do Prefeito</button>
+          <button type="button" class="modal-tab-btn" data-tab-content="tabSeobp">SEOBP (Obras Públicas)</button>
+          <button type="button" class="modal-tab-btn" data-tab-content="tabInfra">Infraestrutura</button>
+          <button type="button" class="modal-tab-btn" data-tab-content="tabPlanejamento">Planejamento & Meio Ambiente</button>
+          <button type="button" class="modal-tab-btn" data-tab-content="tabOrganograma">Organograma & Equipe</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="tab-pane active" id="tabGabinete">
+            <h4><i class="fa-solid fa-landmark"></i> Gabinete do Prefeito</h4>
+            <p class="mt-2 text-muted">Órgão responsável pela direção superior da administração pública municipal, articulação institucional de convênios federais e estaduais, e assinatura dos termos de homologação das grandes obras públicas do Cabo de Santo Agostinho.</p>
+            <div class="general-card mt-3">
+              <ul class="data-list">
+                <li><span>Endereço:</span> <strong>Praça Ministro André Cavalcanti, s/n - Centro, Cabo de Santo Agostinho - PE</strong></li>
+                <li><span>Atendimento:</span> <strong>Segunda a Sexta, das 08h às 14h</strong></li>
+                <li><span>Telefone Institucional:</span> <strong>(81) 3524-5544</strong></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabSeobp">
+            <h4><i class="fa-solid fa-trowel-bricks"></i> SEOBP - Secretaria Executiva de Obras Públicas</h4>
+            <p class="mt-2 text-muted">Unidade gestora das obras públicas municipais (Unidade Orçamentária 7101 / Institucional 13). Responsável pela fiscalização contratual direta, emissão de boletins de medição físico-financeira e aprovação de termos de recebimento de obras.</p>
+            <div class="general-card mt-3">
+              <ul class="data-list">
+                <li><span>Secretário Executivo:</span> <strong>Engenharia e Gestão Técnica de Obras</strong></li>
+                <li><span>Competências:</span> <strong>Pavimentação, Drenagem, Contenção de Encostas e Edificações Públicas</strong></li>
+                <li><span>Canal Técnico:</span> <strong>seobp@cabo.pe.gov.br</strong></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabInfra">
+            <h4><i class="fa-solid fa-road"></i> Secretaria Municipal de Infraestrutura</h4>
+            <p class="mt-2 text-muted">Manutenção contínua de vias urbanas, iluminação pública, conservação de drenagens e operação de frentes de serviços de recuperação asfáltica e limpeza de canais em todas as regiões do município.</p>
+          </div>
+
+          <div class="tab-pane" id="tabPlanejamento">
+            <h4><i class="fa-solid fa-compass-drafting"></i> Secretaria Municipal de Planejamento e Meio Ambiente</h4>
+            <p class="mt-2 text-muted">Elaboração dos planos diretores, estudos de impacto de vizinhança (EIV), licenças ambientais para novos canteiros e projetos executivos de infraestrutura urbana sustentável.</p>
+          </div>
+
+          <div class="tab-pane" id="tabOrganograma">
+            <h4><i class="fa-solid fa-sitemap"></i> Organograma e Equipe Técnica Fiscalizadora</h4>
+            <p class="mt-2 text-muted">Cada obra cadastrada possui um engenheiro fiscal designado com respectivo registro profissional no CREA-PE, garantindo rastreabilidade e responsabilidade técnica perante o TCE-PE.</p>
+            <div class="general-card mt-3">
+              <div class="doc-item">
+                <div class="doc-info">
+                  <i class="fa-solid fa-id-card-clip doc-icon" style="color: #0284c7;"></i>
+                  <div>
+                    <strong>Quadro de Fiscais e Fiscais de Contrato SEOBP</strong>
+                    <p class="text-muted" style="margin: 0; font-size: 0.78rem;">Atualizado para o exercício vigente de 2026</p>
+                  </div>
+                </div>
+                <span class="badge-lai">Ativo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnOkEstrutura">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 10: PUBLICAÇÕES OFICIAIS ==================== -->
+  <div class="modal-overlay hidden" id="modalPublicacoes" role="dialog" aria-modal="true" aria-labelledby="titlePubModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span class="badge-tag-gov"><i class="fa-solid fa-folder-open"></i> Transparência Ativa</span>
+            <h2 class="modal-title" id="titlePubModal">Publicações Oficiais e Editais</h2>
+            <p class="modal-address">Editais, boletins de medição, contratos e prestação de contas das obras públicas municipais.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="btnClosePubModal" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab-btn active" data-tab-pub="tabEditais">Editais & Licitações</button>
+          <button type="button" class="modal-tab-btn" data-tab-pub="tabRelatorios">Boletins de Medição</button>
+          <button type="button" class="modal-tab-btn" data-tab-pub="tabLegislacao">Legislação de Obras</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="tab-pane active" id="tabEditais">
+            <h4><i class="fa-solid fa-file-contract"></i> Editais de Licitação e Chamamentos Públicos</h4>
+            <div class="docs-list mt-3">
+              <div class="doc-item">
+                <div class="doc-info">
+                  <i class="fa-solid fa-file-pdf doc-icon"></i>
+                  <div>
+                    <strong>Concorrência Pública nº 004/2026 - SEOBP</strong>
+                    <p class="text-muted" style="margin: 0; font-size: 0.78rem;">Pavimentação e drenagem de vias complementares em Ponte dos Carvalhos</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline btn-download-doc" data-doc="Edital_CP_004_2026.pdf">Baixar PDF</button>
+              </div>
+              <div class="doc-item">
+                <div class="doc-info">
+                  <i class="fa-solid fa-file-pdf doc-icon"></i>
+                  <div>
+                    <strong>Concorrência Eletrônica nº 002/2026 - Educação</strong>
+                    <p class="text-muted" style="margin: 0; font-size: 0.78rem;">Construção de nova Creche Modelo FNDE no Loteamento Garapu</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline btn-download-doc" data-doc="Edital_CE_002_2026.pdf">Baixar PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabRelatorios">
+            <h4><i class="fa-solid fa-chart-column"></i> Relatórios de Medição e Execução Físico-Financeira</h4>
+            <p class="mt-2 text-muted">Todos os relatórios são integrados aos atestados técnicos emitidos pela SEOBP e auditados pelo Tribunal de Contas do Estado de Pernambuco (TCE-PE).</p>
+            <div class="docs-list mt-3">
+              <div class="doc-item">
+                <div class="doc-info">
+                  <i class="fa-solid fa-file-excel doc-icon" style="color: #16a34a;"></i>
+                  <div>
+                    <strong>Boletim Consolidado de Medições - 1º Semestre 2026</strong>
+                    <p class="text-muted" style="margin: 0; font-size: 0.78rem;">Planilha com todos os empenhos, liquidações e pagamentos das obras ativas</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline btn-download-doc" data-doc="Boletim_Medicoes_1Sem2026.xlsx">Baixar XLS</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tabLegislacao">
+            <h4><i class="fa-solid fa-scale-balanced"></i> Legislação Aplicável e Marco Regulatório</h4>
+            <div class="general-card mt-3">
+              <ul class="data-list">
+                <li><span>Lei Federal nº 14.133/2021:</span> <strong>Nova Lei de Licitações e Contratos Administrativos</strong></li>
+                <li><span>Lei Federal nº 12.527/2011:</span> <strong>Lei de Acesso à Informação (LAI)</strong></li>
+                <li><span>Decreto Municipal de Obras Públicas:</span> <strong>Regulamentação das vistorias e medições de engenharia</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnOkPublicacoes">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE LOGIN GESTOR SEOBP (GLASSMORPHISM) ==================== -->
+  <div class="modal-overlay login-overlay hidden" id="modalLoginGestor" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-glass-card">
+      <button type="button" class="login-glass-close" id="btnCloseLoginGestor" aria-label="Fechar Modal">&times;</button>
+
+      <!-- Avatar Silhouette Circle with Pernambuco Flag Accent -->
+      <div class="login-avatar-wrapper">
+        <div class="login-avatar-circle">
+          <svg class="login-avatar-svg" viewBox="0 0 72 72" fill="currentColor">
+            <path d="M36 12 C29.4 12 24 17.4 24 24 C24 30.6 29.4 36 36 36 C42.6 36 48 30.6 48 24 C48 17.4 42.6 12 36 12 Z M36 41 C25.3 41 14 46.4 14 54 C14 57 14 60 14 60 L58 60 C58 60 58 57 58 54 C58 46.4 46.7 41 36 41 Z" />
+          </svg>
+        </div>
+        <div class="login-pe-flag-badge" title="Bandeira do Estado de Pernambuco">
+          <img src="bandeira-pe.svg" alt="Pernambuco" class="login-pe-flag-img">
+        </div>
+      </div>
+
+      <div class="login-header-text">
+        <div class="login-inst-badge">
+          <i class="fa-solid fa-landmark"></i> PREFEITURA DO CABO • SEOBP
+        </div>
+        <h3 id="loginTitle">Painel do Gestor SEOBP</h3>
+        <p>Acesso Restrito • Gestão e Fiscalização de Obras</p>
+      </div>
+
+      <form id="formLoginGestor" class="login-glass-form" autocomplete="off">
+        <div id="loginAlertError" class="login-alert-error hidden">
+          <i class="fa-solid fa-circle-exclamation"></i> <span id="loginAlertMsg">Credenciais incorretas</span>
+        </div>
+
+        <!-- Email Field -->
+        <div class="login-input-row">
+          <span class="login-input-icon"><i class="fa-regular fa-envelope"></i></span>
+          <input type="text" id="loginEmail" class="login-glass-input" placeholder="Email ID" required autocomplete="username">
+        </div>
+
+        <!-- Password Field -->
+        <div class="login-input-row">
+          <span class="login-input-icon"><i class="fa-solid fa-lock"></i></span>
+          <input type="password" id="loginPassword" class="login-glass-input" placeholder="Password" required autocomplete="current-password">
+          <button type="button" class="login-pwd-toggle" id="btnLoginPwdToggle" title="Mostrar ou ocultar senha" tabindex="-1">
+            <i class="fa-regular fa-eye" id="iconLoginPwd"></i>
+          </button>
+        </div>
+
+        <!-- Remember me & Forgot Password -->
+        <div class="login-glass-meta">
+          <label class="login-remember-box">
+            <input type="checkbox" id="loginRememberMe" checked>
+            <span class="login-remember-text">Remember me</span>
+          </label>
+          <button type="button" class="login-forgot-link" id="btnForgotPwd">Forgot Password?</button>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="login-glass-submit" id="btnLoginSubmit">
+          <span class="btn-text">LOGIN</span>
+        </button>
+
+        <!-- Quick Demo Credentials Box -->
+        <div class="login-demo-box">
+          <div class="login-demo-header">
+            <i class="fa-solid fa-shield-halved"></i> Credencial Oficial de Demonstração:
+          </div>
+          <button type="button" class="login-demo-btn" id="btnQuickDemoLogin" title="Preencher credencial de teste automaticamente">
+            <span><code>gestor@seobp.pe.gov.br</code> • <code>seobp2026</code></span>
+            <span class="demo-click-tag">Preencher <i class="fa-solid fa-bolt"></i></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- SCRIPTS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="mock-data.js?v=19"></script>
+  <script src="app.js?v=21"></script>
+
+</body>
+
+</html>
